@@ -13,4 +13,8 @@ describe('distanceInMeters', () => {
   test('recognizes a location beyond the 200-meter check-in radius', () => {
     expect(distanceInMeters(8.4542, 124.6319, 8.457, 124.635)).toBeGreaterThan(200);
   });
+
+  test('returns a finite distance for antipodal coordinates', () => {
+    expect(Number.isFinite(distanceInMeters(90, 0, -90, 0))).toBe(true);
+  });
 });

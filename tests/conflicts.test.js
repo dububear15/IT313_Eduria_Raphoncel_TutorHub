@@ -50,4 +50,9 @@ describe('hasConflict', () => {
   test('returns null when all booked sessions are outside the time range', () => {
     expect(hasConflict(session(), [session({ start_time: '10:00', end_time: '11:00' }), session({ start_time: '17:00', end_time: '18:00' })])).toBeNull();
   });
+
+  test('ignores malformed or reversed schedules', () => {
+    expect(hasConflict(session({ start_time: 'not-a-time', end_time: '16:30' }), [session()])).toBeNull();
+    expect(hasConflict(session({ start_time: '16:30', end_time: '15:00' }), [session()])).toBeNull();
+  });
 });

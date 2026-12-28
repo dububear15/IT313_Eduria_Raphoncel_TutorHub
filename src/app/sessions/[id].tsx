@@ -45,12 +45,12 @@ export default function SessionDetailsScreen() {
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.safeArea}>
       <Stack.Screen options={{ title: session?.subject ?? 'Session details' }} />
-      {session ? <SessionDetails session={session} /> : isLoading ? <LoadingSession /> : <MissingSession />}
+      {session ? <SessionDetails session={session} availableSessions={data.length > 0 ? data : sessions} /> : isLoading ? <LoadingSession /> : <MissingSession />}
     </SafeAreaView>
   );
 }
 
-function SessionDetails({ session }: { session: TutorSession }) {
+function SessionDetails({ session, availableSessions }: { session: TutorSession; availableSessions: TutorSession[] }) {
   const schedule = `${session.day}, ${formatTime(session.start_time)}–${formatTime(session.end_time)}`;
 
   return (
@@ -80,16 +80,16 @@ function SessionDetails({ session }: { session: TutorSession }) {
         </ThemedText>
       </ThemedView>
 
-      <BookingForm session={session} />
+      <BookingForm session={session} availableSessions={availableSessions} />
     </ScrollView>
   );
 }
 
-function BookingForm({ session }: { session: TutorSession }) {
+function BookingForm({ session, availableSessions }: { session: TutorSession; availableSessions: TutorSession[] }) {
   const schedule = `${session.day}, ${formatTime(session.start_time)}–${formatTime(session.end_time)}`;
   const { addBooking, isBooked, bookings, checkIn } = useBookings();
   const { session: authSession } = useAuth();
-  const bookedSessions = sessions.filter((item) => bookings.some((booking) => booking.session_id === item.id));
+  const bookedSessions = availableSessions.filter((item) => bookings.some((booking) => booking.session_id === item.id));
   const conflict = hasConflict(session, bookedSessions);
   const [studentId, setStudentId] = useState((authSession?.user.user_metadata?.student_id as string | undefined) ?? '');
   const [topic, setTopic] = useState('');
